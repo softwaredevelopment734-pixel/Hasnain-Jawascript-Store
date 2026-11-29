@@ -463,11 +463,11 @@ document.getElementById("submit-review").addEventListener("click", async functio
 });
 // PRODUCT DISPLAY ORDER
 const productOrder = [
-    "Apple Cider",
-    "Grapes Vinegar",
-    "Jaman Cider",
+    "Apple-Cider",
+    "Grapes-Vinegar",
+    "Jaman-Cider",
     "Arq-e-Mehzil",
-    "Rose Water",
+    "Rose-Water",
     "Rose Water Spray",
     "Chahar Arq",
     "Arq-e-Sonf"
