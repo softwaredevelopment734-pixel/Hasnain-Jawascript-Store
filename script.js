@@ -464,7 +464,7 @@ document.getElementById("submit-review").addEventListener("click", async functio
 // PRODUCT DISPLAY ORDER
 const productOrder = [
     "Apple-Cider",
-    "Grapes-Vinegar",
+    "Grapes-Viniger",
     "Jaman-Cider",
     "Arq-e-Mehzil",
     "Rose-Water",
