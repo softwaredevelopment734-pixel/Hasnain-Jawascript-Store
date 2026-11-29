@@ -1,14 +1,4 @@
-const products = [
-{  
-    name: "Jaman Cider",  
-    image: "images/jaman-cider.jpg",  
-    bottlePrice: 750,  
-
-    descriptionEnglish:  
-        "Its a usefull gift for diabetes patients.Usefull for esthma and it works in kidney infection",  
-}
-
-];
+const products =[]
 const productList = document.getElementById("product-list");
 console.log("Product list:", productList);
 
@@ -435,33 +425,40 @@ productDetails.hidden = true;
 }
 });
 // SUBMIT CUSTOMER REVIEW
-document.getElementById("submit-review").addEventListener("click", function() {
-const name = document.getElementById("review-name").value.trim();
-const review = document.getElementById("review-text").value.trim();
 
-if (name === "" || review === "") {  
-    alert("Please enter your name and review!");  
-    return;  
-}  
+document.getElementById("submit-review").addEventListener("click", async function() {
 
-const reviewBox = document.createElement("div");  
-reviewBox.className = "review-item";  
+    const name = document.getElementById("review-name").value.trim();
+    const review = document.getElementById("review-text").value.trim();
 
-const customerName = document.createElement("h4");  
-customerName.textContent = name;  
+    const productName = document.getElementById("details-name").textContent;
 
-const customerReview = document.createElement("p");  
-customerReview.textContent = review;  
+    if (name === "" || review === "") {
+        alert("Please enter your name and review!");
+        return;
+    }
 
-reviewBox.appendChild(customerName);  
-reviewBox.appendChild(customerReview);  
+    try {
 
-document.getElementById("customer-reviews").appendChild(reviewBox);  
+        await db.collection("reviews").add({
+            customerName: name,
+            reviewText: review,
+            productName: productName
+        });
 
-document.getElementById("review-name").value = "";  
-document.getElementById("review-text").value = "";  
+        alert("Thank you! Your review has been submitted.");
 
-alert("Thank you! Your review has been submitted.");
+        document.getElementById("review-name").value = "";
+        document.getElementById("review-text").value = "";
+
+        loadReviews(productName);
+
+    } catch (error) {
+
+        console.error("Review Save Error:", error);
+        alert("Review could not be submitted. Please try again.");
+
+    }
 
 });
 // LOAD NEW PRODUCTS FROM FIREBASE
