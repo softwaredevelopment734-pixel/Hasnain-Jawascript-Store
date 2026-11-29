@@ -461,66 +461,99 @@ document.getElementById("submit-review").addEventListener("click", async functio
     }
 
 });
-// LOAD NEW PRODUCTS FROM FIREBASE
+// PRODUCT DISPLAY ORDER
+const productOrder = [
+    "Apple Cider",
+    "Grapes Vinegar",
+    "Jaman Cider",
+    "Arq-e-Mehzil",
+    "Rose Water",
+    "Rose Water Spray",
+    "Chahar Arq",
+    "Arq-e-Sonf"
+];
 
+// LOAD NEW PRODUCTS FROM FIREBASE
 async function loadAdminProducts() {
 
-try {  
+    try {
 
-    const snapshot = await db.collection("products").get();  
+        const snapshot = await db.collection("products").get();
 
-    snapshot.forEach(function(doc) {  
+        const firebaseProducts = [];
 
-        const data = doc.data();  
+        snapshot.forEach(function(doc) {
 
-        const alreadyExists = products.some(function(product) {  
-            return product.name === data.name;  
-        });  
+            const data = doc.data();
 
-        if (alreadyExists) {  
-            return;  
-        }  
+            const alreadyExists = products.some(function(product) {
+                return product.name === data.name;
+            });
 
-        const newProduct = {  
-            name: data.name,  
-            image: data.image,  
-            bottlePrice: Number(data.price),  
-            descriptionEnglish: data.description  
-        };  
+            if (alreadyExists) return;
 
-        products.push(newProduct);  
+            firebaseProducts.push({
+                name: data.name,
+                image: data.image,
+                bottlePrice: Number(data.price),
+                descriptionEnglish: data.description,
+                uploadTime: data.createdAt || null
+            });
 
-        const index = products.length - 1;  
+        });
 
-        productList.innerHTML += `  
-            <div class="product-card">  
+       firebaseProducts.sort(function(a, b) {
 
-                <img src="${newProduct.image}"  
-                    alt="${newProduct.name}">  
+    const indexA = productOrder.indexOf(a.name);
+    const indexB = productOrder.indexOf(b.name);
 
-                <h3>${newProduct.name}</h3>  
+    // Fixed 8 products first
+    const orderA = indexA === -1 ? 999 : indexA;
+    const orderB = indexB === -1 ? 999 : indexB;
 
-                <button class="add-to-cart"  
-                    data-index="${index}">  
-                    Add to Cart  
-                </button>  
+    if (orderA !== orderB) {
+        return orderA - orderB;
+    }
 
-                <button class="buy-now"  
-                    data-index="${index}">  
-                    Buy Now  
-                </button>  
+    // New products: oldest upload first
+    const timeA = a.uploadTime ? a.uploadTime.toMillis() : 0;
+    const timeB = b.uploadTime ? b.uploadTime.toMillis() : 0;
 
-            </div>  
-        `;  
+    return timeA - timeB;
 
-      
-    });  
+});
 
-} catch (error) {  
+        firebaseProducts.forEach(function(newProduct) {
 
-    console.error("Product Loading Error:", error);  
+            products.push(newProduct);
 
-}
+            const index = products.length - 1;
+
+            productList.innerHTML += `
+                <div class="product-card">
+
+                    <img src="${newProduct.image}" alt="${newProduct.name}">
+
+                    <h3>${newProduct.name}</h3>
+
+                    <button class="add-to-cart" data-index="${index}">
+                        Add to Cart
+                    </button>
+
+                    <button class="buy-now" data-index="${index}">
+                        Buy Now
+                    </button>
+
+                </div>
+            `;
+
+        });
+
+    } catch (error) {
+
+        console.error("Product Loading Error:", error);
+
+    }
 
 }
 

@@ -176,12 +176,13 @@ document.getElementById("save-product-btn")
     }
 
     try {
-        await db.collection("products").add({
-            name: name,
-            price: price,
-            image: image,
-            description: description
-        });
+       await db.collection("products").add({
+    name: name,
+    price: price,
+    image: image,
+    description: description,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+});
 
         message.textContent = "Product Saved Successfully!";
 
