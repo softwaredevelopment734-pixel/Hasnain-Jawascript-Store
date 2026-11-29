@@ -988,7 +988,11 @@ body {
     position: absolute;
     top: 25px;
     left: 25px;
-    color: black;
+    color: white;
+    background: transparent;
+    padding: 0;
+    border: none;
+    border-radius: 0;
     font-size: 17px;
     font-weight: 900;
 }
@@ -1247,4 +1251,11 @@ html{
         object-fit:cover;
         display: block;
     }
+}
+/* Fix Hero Top Text White Vox */
+#home .hero-tagline {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    color: white !important;
 }
