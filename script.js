@@ -659,21 +659,18 @@ if (checkoutArea) {
     });
 
 }
-
-
 // ========================================
 // 15. PLACE ORDER
-// FIRESTORE + WHATSAPP
+// DIRECT WHATSAPP ORDER
 // ========================================
 
 if (checkoutArea) {
 
-    checkoutArea.addEventListener("click", async function(event) {
+    checkoutArea.addEventListener("click", function(event) {
 
         const placeOrderButton = event.target.closest("#place-order");
 
         if (!placeOrderButton) return;
-
 
         if (isOrderSubmitting) return;
 
@@ -715,8 +712,6 @@ if (checkoutArea) {
 
         let grandTotal = 0;
 
-        const orderDetails = [];
-
         let orderMessage = "NEW ORDER\n\n";
 
         orderMessage += `Name: ${customerName}\n`;
@@ -735,22 +730,11 @@ if (checkoutArea) {
             grandTotal += bottleTotal;
 
 
-            orderDetails.push({
-
-                productName: item.name,
-
-                bottles: item.bottles,
-
-                bottlePrice: item.bottlePrice,
-
-                total: bottleTotal
-
-            });
-
-
             orderMessage += `\n${item.name}\n`;
 
             orderMessage += `Bottles: ${item.bottles}\n`;
+
+            orderMessage += `Bottle Price: Rs. ${item.bottlePrice}\n`;
 
             orderMessage += `Total: Rs. ${bottleTotal}\n`;
 
@@ -760,100 +744,33 @@ if (checkoutArea) {
         orderMessage += `\nGRAND TOTAL: Rs. ${grandTotal}`;
 
 
-        try {
-
-            isOrderSubmitting = true;
-
-            placeOrderButton.disabled = true;
-
-            placeOrderButton.textContent = "Processing...";
+        const whatsappURL =
+            `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(orderMessage)}`;
 
 
-            // SAVE ORDER TO FIRESTORE
+        isOrderSubmitting = true;
 
-            await db.collection("orders").add({
+        placeOrderButton.disabled = true;
 
-                customerName: customerName,
-
-                customerPhone: customerPhone,
-
-                customerAddress: customerAddress,
-
-                orderDetails: orderDetails,
-
-                grandTotal: grandTotal,
-
-                status: "Pending",
-
-                createdAt: firebase.firestore.FieldValue.serverTimestamp()
-
-            });
+        placeOrderButton.textContent = "Opening WhatsApp...";
 
 
-            alert("Order Saved Successfully!");
+        // CLEAR CART
+
+        cart = [];
+
+        renderCart();
+
+        checkoutArea.innerHTML = "";
 
 
-            // CLEAR CART AFTER SUCCESSFUL SAVE
+        // OPEN WHATSAPP
 
-            cart = [];
-
-            renderCart();
-
-            checkoutArea.innerHTML = "";
-
-            isOrderSubmitting = false;
-
-
-            // OPEN WHATSAPP
-
-            const whatsappURL =
-                `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(orderMessage)}`;
-
-            window.location.href = whatsappURL;
-
-
-        } catch (error) {
-
-            console.error("Order Save Error:", {
-
-                code: error.code,
-
-                message: error.message,
-
-                error: error
-
-            });
-
-
-            if (error.code === "permission-denied") {
-
-                alert(
-                    "Order could not be saved because Firestore permissions are not allowing this request. Please check Firebase Rules."
-                );
-
-            } else {
-
-                alert(
-                    "Order could not be saved. Please try again. Error: " +
-                    (error.message || "Unknown error")
-                );
-
-            }
-
-
-            isOrderSubmitting = false;
-
-            placeOrderButton.disabled = false;
-
-            placeOrderButton.textContent = "Place Order";
-
-        }
+        window.location.href = whatsappURL;
 
     });
 
 }
-
-
 // ========================================
 // 16. PRODUCT DETAILS POPUP
 // LOAD CUSTOMER REVIEWS
