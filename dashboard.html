@@ -1,20 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="description" content="Admin Dashboard - Standard Fruit Products">
+
     <title>Admin Dashboard - Standard Fruit Products</title>
 
     <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 
 <body>
 
-    <div class="admin-dashboard">
+    <main class="admin-dashboard">
 
         <h1>Admin Dashboard</h1>
 
@@ -22,458 +27,854 @@
 
         <hr>
 
-        <h2>Product Management</h2>
+        <!-- PRODUCT MANAGEMENT -->
 
-       <button type="button" id="add-product-btn">
-    Add New Product
-</button>
+        <section class="admin-section">
 
-<div id="add-product-form" hidden>
+            <h2>Product Management</h2>
 
-    <h2>Add New Product</h2>
-
-    <input type="text"
-        id="product-name"
-        placeholder="Product Name">
-
-    <br><br>
-    <input type ="number"
-    id="product-price"
-    placeholder="Product Price">
-    <br><br>
-
-    <input type="text"
-     id="product-image"
-    placeholder="Product Image Path">
-
-    <br><br>
-
-    <textarea id="product-description"
-        placeholder="Product Description"></textarea>
-
-    <br><br>
-
-    <button type="button" id="save-product-btn">
-        Save Product
-    </button>
-
-    <p id="product-message"></p>
-
-</div>
-
-        <button type="button" id="product-list-btn">
-             Product List
-        </button>
-        <div id="product-list-admin">
-            <h2>All Products</h2>
-            <div id="admin-products"></div>
-            <div id="edit-product-form" hidden>
-
-    <h2>Edit Product</h2>
-
-    <input type="text"
-        id="edit-product-name"
-        placeholder="Product Name">
-
-    <br><br>
-
-    <input type="number"
-        id="edit-product-price"
-        placeholder="Product Price">
-
-    <br><br>
-
-    <input type="text"
-        id="edit-product-image"
-        placeholder="Product Image Path">
-
-    <br><br>
-
-    <textarea id="edit-product-description"
-        placeholder="Product Description"></textarea>
-
-    <br><br>
-
-    <button type="button" id="update-product-btn">
-        Update Product
-    </button>
-
-    <p id="edit-product-message"></p>
-
-</div>
-        </div>
-
-    <button type="button" id="manage-orders-btn">
-    Manage Orders
-</button>
-
-<div id="orders-section" hidden>
-
-    <h2>Customer Orders</h2>
-
-    <div id="admin-orders">
-        <p>Click Manage Orders to load orders.</p>
-    </div>
-
-</div>
-
-       <button type="button" id="logout-btn">
-    Logout
-</button>
-    </div>
-   <script>
-const firebaseConfig = {
-    apiKey: "AIzaSyB-3BwzXO928M92ptKwfdzpfMY5T3wqXUI",
-    authDomain: "standard-fruits-products.firebaseapp.com",
-    projectId: "standard-fruits-products",
-    storageBucket: "standard-fruits-products.firebasestorage.app",
-    messagingSenderId: "141486500587",
-    appId: "1:141486500587:web:a9e501c3d9ae147d68acae"
-};
-
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-
-const auth = firebase.auth();
-
-const OWNER_UID = "j9TyGGrQjxZT6ZnwMmOQnb7ztJi2";
-
-auth.onAuthStateChanged(function(user) {
-
-    if (!user) {
-        window.location.href = "admin.html";
-        return;
-    }
-
-    if (user.uid !== OWNER_UID) {
-        auth.signOut();
-        window.location.href = "admin.html";
-        return;
-    }
-
-    console.log("Admin Dashboard Access Granted!");
-
-});
-document.getElementById("add-product-btn")
-.addEventListener("click", function() {
-
-    document.getElementById("add-product-form").hidden = false;
-
-});
-document.getElementById("save-product-btn")
-.addEventListener("click", async function() {
-
-    const name = document.getElementById("product-name").value;
-    const price = Number(document.getElementById("product-price").value);
-    const image = document.getElementById("product-image").value;
-    const description = document.getElementById("product-description").value;
-
-    const message = document.getElementById("product-message");
-
-    if (!name || !price || !image || !description) {
-        message.textContent = "Please fill all fields!";
-        return;
-    }
-
-    try {
-       await db.collection("products").add({
-    name: name,
-    price: price,
-    image: image,
-    description: description,
-    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-});
-
-        message.textContent = "Product Saved Successfully!";
-
-    } catch (error) {
-        message.textContent = "Error: " + error.message;
-    }
-
-});
-// SHOW PRODUCT LIST
-let editingProductId =null;
-
-document.getElementById("product-list-btn")
-.addEventListener("click", async function() {
-
-    const container = document.getElementById("admin-products");
-
-    container.innerHTML = "<p>Loading Products...</p>";
-
-    try {
-
-        const snapshot = await db.collection("products").get();
-
-        container.innerHTML = "";
-        
-
-        snapshot.forEach(function(doc) {
-
-    const product = doc.data();
-
-    container.innerHTML += `
-        <div class="admin-product-item">
-
-            <h3>${product.name}</h3>
-
-            <p>Price: Rs. ${product.price}</p>
-
-            <p>${product.description}</p>
-
-            <p>Image: ${product.image}</p>
-
-            <button class="delete-product-btn"
-                data-id="${doc.id}">
-                Delete Product
+            <button type="button" id="add-product-btn">
+                Add New Product
             </button>
-<button class="edit-product-btn"
-    data-id="${doc.id}">
-    Edit Product
-</button>
-        </div>
-    `;
 
-});
-container.querySelectorAll(".delete-product-btn")
-.forEach(function(button) {
+            <!-- ADD PRODUCT FORM -->
 
-    button.addEventListener("click", async function() {
+            <div id="add-product-form" hidden>
 
-        const confirmDelete = confirm(
-            "Are you sure you want to delete this product?"
-        );
+                <h2>Add New Product</h2>
 
-        if (!confirmDelete) return;
+                <input
+                    type="text"
+                    id="product-name"
+                    placeholder="Product Name"
+                    maxlength="100"
+                >
 
-        try {
+                <input
+                    type="number"
+                    id="product-price"
+                    placeholder="Product Price"
+                    min="0.01"
+                    step="0.01"
+                >
 
-            await db.collection("products")
-                .doc(button.dataset.id)
-                .delete();
+                <input
+                    type="text"
+                    id="product-image"
+                    placeholder="Product Image Path"
+                >
 
-            button.parentElement.remove();
+                <textarea
+                    id="product-description"
+                    placeholder="Product Description"
+                    maxlength="2000"
+                ></textarea>
 
-            alert("Product Deleted Successfully!");
+                <button type="button" id="save-product-btn">
+                    Save Product
+                </button>
 
-        } catch (error) {
+                <p id="product-message" role="status" aria-live="polite"></p>
 
-            alert("Delete Error: " + error.message);
+            </div>
 
+            <!-- PRODUCT LIST -->
+
+            <button type="button" id="product-list-btn">
+                Product List
+            </button>
+
+            <div id="product-list-admin">
+
+                <h2>All Products</h2>
+
+                <div id="admin-products"></div>
+
+                <!-- EDIT PRODUCT FORM -->
+
+                <div id="edit-product-form" hidden>
+
+                    <h2>Edit Product</h2>
+
+                    <input
+                        type="text"
+                        id="edit-product-name"
+                        placeholder="Product Name"
+                        maxlength="100"
+                    >
+
+                    <input
+                        type="number"
+                        id="edit-product-price"
+                        placeholder="Product Price"
+                        min="0.01"
+                        step="0.01"
+                    >
+
+                    <input
+                        type="text"
+                        id="edit-product-image"
+                        placeholder="Product Image Path"
+                    >
+
+                    <textarea
+                        id="edit-product-description"
+                        placeholder="Product Description"
+                        maxlength="2000"
+                    ></textarea>
+
+                    <button type="button" id="update-product-btn">
+                        Update Product
+                    </button>
+
+                    <button type="button" id="cancel-edit-btn">
+                        Cancel Edit
+                    </button>
+
+                    <p id="edit-product-message" role="status" aria-live="polite"></p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <hr>
+
+        <!-- ORDER MANAGEMENT -->
+
+        <section class="admin-section">
+
+            <h2>Order Management</h2>
+
+            <button type="button" id="manage-orders-btn">
+                Manage Orders
+            </button>
+
+            <div id="orders-section" hidden>
+
+                <h2>Customer Orders</h2>
+
+                <div id="admin-orders">
+                    <p>Click Manage Orders to load orders.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <hr>
+
+        <!-- LOGOUT -->
+
+        <button type="button" id="logout-btn">
+            Logout
+        </button>
+
+        <p id="dashboard-message" role="status" aria-live="polite"></p>
+
+    </main>
+
+    <script>
+
+        // =====================================
+        // 1. FIREBASE CONFIGURATION
+        // =====================================
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB-3BwzXO928M92ptKwfdzpfMY5T3wqXUI",
+            authDomain: "standard-fruits-products.firebaseapp.com",
+            projectId: "standard-fruits-products",
+            storageBucket: "standard-fruits-products.firebasestorage.app",
+            messagingSenderId: "141486500587",
+            appId: "1:141486500587:web:a9e501c3d9ae147d68acae"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
         }
 
-    });
+        const auth = firebase.auth();
+        const db = firebase.firestore();
 
-});
-container.querySelectorAll(".edit-product-btn")
-.forEach(function(button) {
+        const OWNER_UID = "j9TyGGrQjxZT6ZnwMmOQnb7ztJi2";
 
-    button.addEventListener("click", function() {
+        let editingProductId = null;
+        let isAdminVerified = false;
 
-        const productId = button.dataset.id;
+        // =====================================
+        // 2. HTML ELEMENTS
+        // =====================================
 
-        editingProductId = productId;
+        const addProductBtn = document.getElementById("add-product-btn");
+        const addProductForm = document.getElementById("add-product-form");
+        const saveProductBtn = document.getElementById("save-product-btn");
 
-        db.collection("products")
-        .doc(productId)
-        .get()
-        .then(function(doc) {
+        const productListBtn = document.getElementById("product-list-btn");
+        const adminProducts = document.getElementById("admin-products");
 
-            if (!doc.exists) {
-                alert("Product not found!");
+        const editProductForm = document.getElementById("edit-product-form");
+        const updateProductBtn = document.getElementById("update-product-btn");
+        const cancelEditBtn = document.getElementById("cancel-edit-btn");
+
+        const manageOrdersBtn = document.getElementById("manage-orders-btn");
+        const ordersSection = document.getElementById("orders-section");
+        const adminOrders = document.getElementById("admin-orders");
+
+        const logoutBtn = document.getElementById("logout-btn");
+        const dashboardMessage = document.getElementById("dashboard-message");
+
+        // =====================================
+        // 3. HELPER FUNCTIONS
+        // =====================================
+
+        function showMessage(element, message) {
+            element.textContent = message;
+        }
+
+        function createElement(tag, text, className) {
+
+            const element = document.createElement(tag);
+
+            element.textContent = text || "";
+
+            if (className) {
+                element.className = className;
+            }
+
+            return element;
+        }
+
+        function validateProduct(name, price, image, description) {
+
+            if (!name || !price || !image || !description) {
+                return "Please fill all fields!";
+            }
+
+            if (!Number.isFinite(price) || price <= 0) {
+                return "Please enter a valid price greater than zero.";
+            }
+
+            if (name.length > 100) {
+                return "Product name is too long.";
+            }
+
+            if (description.length > 2000) {
+                return "Product description is too long.";
+            }
+
+            return "";
+        }
+
+        function createProductInputValue(id) {
+            return document.getElementById(id).value.trim();
+        }
+
+        // =====================================
+        // 4. ADMIN AUTHENTICATION
+        // =====================================
+
+        auth.onAuthStateChanged(async function(user) {
+
+            isAdminVerified = false;
+
+            if (!user) {
+                window.location.replace("admin.html");
                 return;
             }
 
-            const data = doc.data();
+            if (user.uid !== OWNER_UID) {
 
-            document.getElementById("edit-product-name").value = data.name;
-            document.getElementById("edit-product-price").value = data.price;
-            document.getElementById("edit-product-image").value = data.image;
-            document.getElementById("edit-product-description").value = data.description;
+                await auth.signOut();
 
-            document.getElementById("edit-product-form").hidden = false;
+                window.location.replace("admin.html");
+                return;
+            }
 
-        })
-        .catch(function(error) {
-            alert("Error: " + error.message);
-        });
+            isAdminVerified = true;
 
-    });
-
-});
-        if (snapshot.empty) {
-            container.textContent = "No Products Found.";
-        }
-
-    } catch (error) {
-
-        container.textContent = "Error: " + error.message;
-
-    }
-
-});
-// UPDATE PRODUCT
-
-document.getElementById("update-product-btn")
-.addEventListener("click", async function() {
-
-    const name = document.getElementById("edit-product-name").value.trim();
-    const price = Number(document.getElementById("edit-product-price").value);
-    const image = document.getElementById("edit-product-image").value.trim();
-    const description = document.getElementById("edit-product-description").value.trim();
-
-    const message = document.getElementById("edit-product-message");
-
-    if (!name || !price || !image || !description) {
-        message.textContent = "Please fill all fields!";
-        return;
-    }
-
-    if (!editingProductId) {
-        message.textContent = "Please select a product!";
-        return;
-    }
-
-    try {
-
-        await db.collection("products")
-            .doc(editingProductId)
-            .update({
-                name: name,
-                price: price,
-                image: image,
-                description: description
-            });
-
-        message.textContent = "Product Updated Successfully!";
-
-        editingProductId = null;
-
-        document.getElementById("edit-product-form").hidden = true;
-
-        document.getElementById("product-list-btn").click();
-
-    } catch (error) {
-
-        message.textContent = "Error: " + error.message;
-
-    }
-
-});
-// MANAGE CUSTOMER ORDERS
-
-document.getElementById("manage-orders-btn")
-.addEventListener("click", async function() {
-
-    const section = document.getElementById("orders-section");
-    const container = document.getElementById("admin-orders");
-
-    section.hidden = false;
-    container.innerHTML = "<p>Loading Orders...</p>";
-
-    try {
-
-        const snapshot = await db.collection("orders")
-            .orderBy("createdAt", "desc")
-            .get();
-
-        container.innerHTML = "";
-
-        if (snapshot.empty) {
-            container.textContent = "No Orders Found.";
-            return;
-        }
-
-        snapshot.forEach(function(doc) {
-
-            const order = doc.data();
-
-            const orderBox = document.createElement("div");
-            orderBox.className = "admin-product-item";
-
-            const heading = document.createElement("h3");
-            heading.textContent = "Customer: " + order.customerName;
-
-            const phone = document.createElement("p");
-            phone.textContent = "Phone: " + order.customerPhone;
-
-            const address = document.createElement("p");
-            address.textContent = "Address: " + order.customerAddress;
-
-            const details = document.createElement("p");
-            details.textContent = "Order: " + order.orderDetails;
-
-            const total = document.createElement("p");
-            total.textContent = "Grand Total: Rs. " + order.grandTotal;
-
-            const status = document.createElement("p");
-            status.textContent = "Status: " + order.status;
-            const statusSelect = document.createElement("select");
-
-statusSelect.innerHTML = `
-    <option value="Pending">Pending</option>
-    <option value="Confirmed">Confirmed</option>
-    <option value="Delivered">Delivered</option>
-    <option value="Cancelled">Cancelled</option>
-`;
-statusSelect.addEventListener("change", async function() {
-
-    try {
-
-        await db.collection("orders")
-            .doc(doc.id)
-            .update({
-                status: statusSelect.value
-            });
-
-        alert("Order Status Updated Successfully!");
-
-    } catch (error) {
-
-        alert("Status Update Error: " + error.message);
-
-    }
-
-});
-
-statusSelect.value = order.status || "Pending";
-
-orderBox.appendChild(statusSelect);
-
-            orderBox.append(
-                heading, phone, address, details, total, status
+            showMessage(
+                dashboardMessage,
+                "Admin Dashboard Access Granted!"
             );
 
-            container.appendChild(orderBox);
+            console.log("Admin Dashboard Access Granted!");
 
         });
 
-    } catch (error) {
+        // =====================================
+        // 5. ADD PRODUCT FORM
+        // =====================================
 
-        container.textContent = "Error: " + error.message;
+        addProductBtn.addEventListener("click", function() {
 
-    }
+            addProductForm.hidden = !addProductForm.hidden;
 
-});
-// ADMIN LOGOUT
+        });
 
-document.getElementById("logout-btn")
-.addEventListener("click", function() {
+        // =====================================
+        // 6. SAVE PRODUCT
+        // =====================================
 
-    auth.signOut()
-    .then(function() {
+        saveProductBtn.addEventListener("click", async function() {
 
-        window.location.href = "admin.html";
+            if (!isAdminVerified) {
+                alert("Admin verification required!");
+                return;
+            }
 
-    })
-    .catch(function(error) {
+            const name = createProductInputValue("product-name");
+            const price = Number(createProductInputValue("product-price"));
+            const image = createProductInputValue("product-image");
+            const description = createProductInputValue("product-description");
 
-        alert("Logout Error: " + error.message);
+            const message = document.getElementById("product-message");
 
-    });
+            const validationError = validateProduct(
+                name,
+                price,
+                image,
+                description
+            );
 
-});
+            if (validationError) {
+                showMessage(message, validationError);
+                return;
+            }
 
-</script>
+            saveProductBtn.disabled = true;
+            saveProductBtn.textContent = "Saving...";
+
+            try {
+
+                await db.collection("products").add({
+
+                    name: name,
+                    price: price,
+                    image: image,
+                    description: description,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+
+                });
+
+                showMessage(message, "Product Saved Successfully!");
+
+                document.getElementById("product-name").value = "";
+                document.getElementById("product-price").value = "";
+                document.getElementById("product-image").value = "";
+                document.getElementById("product-description").value = "";
+
+                await loadProducts();
+
+            } catch (error) {
+
+                console.error("Save Product Error:", error);
+
+                showMessage(message, "Error: " + error.message);
+
+            } finally {
+
+                saveProductBtn.disabled = false;
+                saveProductBtn.textContent = "Save Product";
+
+            }
+
+        });
+
+        // =====================================
+        // 7. LOAD PRODUCTS
+        // =====================================
+
+        async function loadProducts() {
+
+            if (!isAdminVerified) {
+                return;
+            }
+
+            adminProducts.textContent = "Loading Products...";
+
+            try {
+
+                const snapshot = await db.collection("products").get();
+
+                adminProducts.replaceChildren();
+
+                if (snapshot.empty) {
+
+                    adminProducts.textContent = "No Products Found.";
+                    return;
+
+                }
+
+                snapshot.forEach(function(doc) {
+
+                    const product = doc.data();
+
+                    const productBox = createElement(
+                        "div",
+                        "",
+                        "admin-product-item"
+                    );
+
+                    const heading = createElement(
+                        "h3",
+                        product.name || "Unnamed Product"
+                    );
+
+                    const price = createElement(
+                        "p",
+                        "Price: Rs. " + (product.price ?? "N/A")
+                    );
+
+                    const description = createElement(
+                        "p",
+                        product.description || "No description"
+                    );
+
+                    const image = createElement(
+                        "p",
+                        "Image: " + (product.image || "No image")
+                    );
+
+                    const deleteBtn = createElement(
+                        "button",
+                        "Delete Product",
+                        "delete-product-btn"
+                    );
+
+                    deleteBtn.type = "button";
+                    deleteBtn.dataset.id = doc.id;
+
+                    const editBtn = createElement(
+                        "button",
+                        "Edit Product",
+                        "edit-product-btn"
+                    );
+
+                    editBtn.type = "button";
+                    editBtn.dataset.id = doc.id;
+
+                    productBox.append(
+                        heading,
+                        price,
+                        description,
+                        image,
+                        editBtn,
+                        deleteBtn
+                    );
+
+                    adminProducts.appendChild(productBox);
+
+                });
+
+            } catch (error) {
+
+                console.error("Load Products Error:", error);
+
+                adminProducts.textContent =
+                    "Error loading products: " + error.message;
+
+            }
+
+        }
+
+        productListBtn.addEventListener("click", loadProducts);
+
+        // =====================================
+        // 8. DELETE AND EDIT PRODUCT
+        // =====================================
+
+        adminProducts.addEventListener("click", async function(event) {
+
+            if (!isAdminVerified) {
+                alert("Admin verification required!");
+                return;
+            }
+
+            const deleteBtn = event.target.closest(".delete-product-btn");
+            const editBtn = event.target.closest(".edit-product-btn");
+
+            if (deleteBtn) {
+
+                const productId = deleteBtn.dataset.id;
+
+                const confirmDelete = confirm(
+                    "Are you sure you want to delete this product?"
+                );
+
+                if (!confirmDelete) {
+                    return;
+                }
+
+                deleteBtn.disabled = true;
+
+                try {
+
+                    await db.collection("products")
+                        .doc(productId)
+                        .delete();
+
+                    await loadProducts();
+
+                    alert("Product Deleted Successfully!");
+
+                } catch (error) {
+
+                    console.error("Delete Product Error:", error);
+
+                    alert("Delete Error: " + error.message);
+
+                    deleteBtn.disabled = false;
+
+                }
+
+                return;
+            }
+
+            if (editBtn) {
+
+                const productId = editBtn.dataset.id;
+
+                try {
+
+                    const doc = await db.collection("products")
+                        .doc(productId)
+                        .get();
+
+                    if (!doc.exists) {
+                        alert("Product not found!");
+                        return;
+                    }
+
+                    const data = doc.data();
+
+                    editingProductId = productId;
+
+                    document.getElementById("edit-product-name").value =
+                        data.name || "";
+
+                    document.getElementById("edit-product-price").value =
+                        data.price ?? "";
+
+                    document.getElementById("edit-product-image").value =
+                        data.image || "";
+
+                    document.getElementById("edit-product-description").value =
+                        data.description || "";
+
+                    editProductForm.hidden = false;
+
+                    editProductForm.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+
+                } catch (error) {
+
+                    console.error("Edit Product Error:", error);
+
+                    alert("Error: " + error.message);
+
+                }
+
+            }
+
+        });
+
+        // =====================================
+        // 9. UPDATE PRODUCT
+        // =====================================
+
+        updateProductBtn.addEventListener("click", async function() {
+
+            if (!isAdminVerified) {
+                alert("Admin verification required!");
+                return;
+            }
+
+            const name = createProductInputValue("edit-product-name");
+            const price = Number(createProductInputValue("edit-product-price"));
+            const image = createProductInputValue("edit-product-image");
+            const description = createProductInputValue("edit-product-description");
+
+            const message = document.getElementById("edit-product-message");
+
+            const validationError = validateProduct(
+                name,
+                price,
+                image,
+                description
+            );
+
+            if (validationError) {
+                showMessage(message, validationError);
+                return;
+            }
+
+            if (!editingProductId) {
+                showMessage(message, "Please select a product!");
+                return;
+            }
+
+            updateProductBtn.disabled = true;
+            updateProductBtn.textContent = "Updating...";
+
+            try {
+
+                await db.collection("products")
+                    .doc(editingProductId)
+                    .update({
+
+                        name: name,
+                        price: price,
+                        image: image,
+                        description: description
+
+                    });
+
+                showMessage(message, "Product Updated Successfully!");
+
+                editingProductId = null;
+
+                editProductForm.hidden = true;
+
+                await loadProducts();
+
+            } catch (error) {
+
+                console.error("Update Product Error:", error);
+
+                showMessage(message, "Error: " + error.message);
+
+            } finally {
+
+                updateProductBtn.disabled = false;
+                updateProductBtn.textContent = "Update Product";
+
+            }
+
+        });
+
+        // =====================================
+        // 10. CANCEL EDIT
+        // =====================================
+
+        cancelEditBtn.addEventListener("click", function() {
+
+            editingProductId = null;
+
+            editProductForm.hidden = true;
+
+            document.getElementById("edit-product-name").value = "";
+            document.getElementById("edit-product-price").value = "";
+            document.getElementById("edit-product-image").value = "";
+            document.getElementById("edit-product-description").value = "";
+
+            showMessage(
+                document.getElementById("edit-product-message"),
+                ""
+            );
+
+        });
+
+        // =====================================
+        // 11. MANAGE CUSTOMER ORDERS
+        // =====================================
+
+        manageOrdersBtn.addEventListener("click", async function() {
+
+            if (!isAdminVerified) {
+                alert("Admin verification required!");
+                return;
+            }
+
+            ordersSection.hidden = false;
+
+            adminOrders.textContent = "Loading Orders...";
+
+            manageOrdersBtn.disabled = true;
+
+            try {
+
+                const snapshot = await db.collection("orders")
+                    .orderBy("createdAt", "desc")
+                    .get();
+
+                adminOrders.replaceChildren();
+
+                if (snapshot.empty) {
+
+                    adminOrders.textContent = "No Orders Found.";
+                    return;
+
+                }
+
+                snapshot.forEach(function(doc) {
+
+                    const order = doc.data();
+
+                    const orderBox = createElement(
+                        "div",
+                        "",
+                        "admin-product-item"
+                    );
+
+                    const heading = createElement(
+                        "h3",
+                        "Customer: " + (order.customerName || "N/A")
+                    );
+
+                    const phone = createElement(
+                        "p",
+                        "Phone: " + (order.customerPhone || "N/A")
+                    );
+
+                    const address = createElement(
+                        "p",
+                        "Address: " + (order.customerAddress || "N/A")
+                    );
+
+                    const details = createElement(
+                        "p",
+                        "Order: " + (order.orderDetails || "N/A")
+                    );
+
+                    const total = createElement(
+                        "p",
+                        "Grand Total: Rs. " + (order.grandTotal ?? "N/A")
+                    );
+
+                    const status = createElement(
+                        "p",
+                        "Status: " + (order.status || "Pending")
+                    );
+
+                    const statusSelect = document.createElement("select");
+
+                    const statuses = [
+                        "Pending",
+                        "Confirmed",
+                        "Delivered",
+                        "Cancelled"
+                    ];
+
+                    statuses.forEach(function(statusValue) {
+
+                        const option = document.createElement("option");
+
+                        option.value = statusValue;
+                        option.textContent = statusValue;
+
+                        statusSelect.appendChild(option);
+
+                    });
+
+                    statusSelect.value = statuses.includes(order.status)
+                        ? order.status
+                        : "Pending";
+
+                    const updateStatusBtn = createElement(
+                        "button",
+                        "Update Status"
+                    );
+
+                    updateStatusBtn.type = "button";
+
+                    updateStatusBtn.addEventListener("click", async function() {
+
+                        if (!isAdminVerified) {
+                            alert("Admin verification required!");
+                            return;
+                        }
+
+                        updateStatusBtn.disabled = true;
+
+                        try {
+
+                            await db.collection("orders")
+                                .doc(doc.id)
+                                .update({
+                                    status: statusSelect.value
+                                });
+
+                            status.textContent =
+                                "Status: " + statusSelect.value;
+
+                            alert("Order Status Updated Successfully!");
+
+                        } catch (error) {
+
+                            console.error("Order Status Error:", error);
+
+                            alert("Status Update Error: " + error.message);
+
+                        } finally {
+
+                            updateStatusBtn.disabled = false;
+
+                        }
+
+                    });
+
+                    orderBox.append(
+                        heading,
+                        phone,
+                        address,
+                        details,
+                        total,
+                        status,
+                        statusSelect,
+                        updateStatusBtn
+                    );
+
+                    adminOrders.appendChild(orderBox);
+
+                });
+
+            } catch (error) {
+
+                console.error("Load Orders Error:", error);
+
+                adminOrders.textContent =
+                    "Error loading orders: " + error.message;
+
+            } finally {
+
+                manageOrdersBtn.disabled = false;
+
+            }
+
+        });
+
+        // =====================================
+        // 12. ADMIN LOGOUT
+        // =====================================
+
+        logoutBtn.addEventListener("click", async function() {
+
+            logoutBtn.disabled = true;
+            logoutBtn.textContent = "Logging out...";
+
+            try {
+
+                await auth.signOut();
+
+                window.location.href = "admin.html";
+
+            } catch (error) {
+
+                console.error("Logout Error:", error);
+
+                alert("Logout Error: " + error.message);
+
+                logoutBtn.disabled = false;
+                logoutBtn.textContent = "Logout";
+
+            }
+
+        });
+
+    </script>
+
 </body>
 </html>
