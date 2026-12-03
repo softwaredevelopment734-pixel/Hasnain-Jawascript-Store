@@ -18,12 +18,7 @@ body {
     font-family: Arial, sans-serif;
     color: #222;
 
-    background: linear-gradient(
-        135deg,
-        #f7fff5,
-        #eaf7e9,
-        #fffdf2
-    );
+    background:white;
 
     background-attachment: fixed;
     overflow-x: hidden;
