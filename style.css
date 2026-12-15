@@ -17,9 +17,7 @@ body {
     min-height: 100vh;
     font-family: Arial, sans-serif;
     color: #222;
-
-    background:white;
-
+    background: white;
     background-attachment: fixed;
     overflow-x: hidden;
 }
@@ -51,10 +49,8 @@ nav {
     position: fixed;
     top: 0;
     left: 0;
-
     width: 100%;
     min-height: 72px;
-
     z-index: 9999;
 
     display: flex;
@@ -63,7 +59,6 @@ nav {
     gap: 20px;
 
     padding: 15px 25px;
-
     background-color: darkgreen;
     color: white;
 
@@ -107,22 +102,17 @@ nav a:hover {
     width: 100%;
     overflow: hidden;
     white-space: nowrap;
-
     background-color: darkgreen;
     color: white;
-
     padding: 10px 0;
 }
 
 .delivery-bar p {
     display: inline-block;
-
     padding-left: 100%;
     margin: 0;
-
     font-size: 16px;
     font-weight: bold;
-
     animation: delivery-move 15s linear infinite;
 }
 
@@ -145,7 +135,6 @@ nav a:hover {
     display: flex;
     justify-content: center;
     align-items: center;
-
     padding: 25px 20px 15px;
 }
 
@@ -156,14 +145,12 @@ nav a:hover {
     display: flex;
     align-items: center;
     justify-content: center;
-
     flex-shrink: 0;
 }
 
 #logo-area img {
     width: 100%;
     height: 100%;
-
     object-fit: contain;
     mix-blend-mode: multiply;
 }
@@ -179,15 +166,12 @@ nav a:hover {
 
     background: white;
     color: darkgreen;
-
     border: none;
     border-radius: 8px;
 
     padding: 10px 14px;
-
     font-size: 24px;
     cursor: pointer;
-
     transition: 0.3s ease;
 }
 
@@ -209,13 +193,10 @@ nav a:hover {
     justify-content: center;
 
     padding: 2px;
-
     background: crimson;
     color: white;
-
     font-size: 12px;
     font-weight: bold;
-
     border-radius: 50%;
 }
 
@@ -231,18 +212,15 @@ nav a:hover {
 
     width: 350px;
     max-width: calc(100vw - 30px);
-
     max-height: 75vh;
     overflow-y: auto;
 
     padding: 18px;
-
     background: white;
     color: black;
 
     border: 2px solid darkgreen;
     border-radius: 12px;
-
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
 
     z-index: 10000;
@@ -271,7 +249,6 @@ nav a:hover {
 
     padding: 10px;
     margin: 8px 0;
-
     background: #f2f8f2;
     border-radius: 8px;
 }
@@ -284,31 +261,23 @@ nav a:hover {
 
 #cart-items button {
     flex-shrink: 0;
-
     background: crimson;
     color: white;
-
     border: none;
     border-radius: 5px;
-
     padding: 8px 12px;
     cursor: pointer;
 }
 
 #checkout-btn {
     width: 100%;
-
     background: darkgreen;
     color: white;
-
     border: none;
     border-radius: 7px;
-
     padding: 12px;
-
     font-weight: bold;
     cursor: pointer;
-
     transition: background 0.3s ease;
 }
 
@@ -323,7 +292,6 @@ nav a:hover {
 
 .hero-section {
     position: relative;
-
     min-height: 420px;
     margin: 25px;
 
@@ -332,7 +300,6 @@ nav a:hover {
     justify-content: center;
 
     text-align: center;
-
     overflow: hidden;
     border-radius: 15px;
 
@@ -350,7 +317,6 @@ nav a:hover {
 
 .hero-content {
     position: relative;
-
     width: 100%;
     min-height: 420px;
 }
@@ -361,13 +327,10 @@ nav a:hover {
     left: 25px;
 
     color: white;
-
     padding: 0;
-
     font-size: 17px;
     font-weight: 900;
     letter-spacing: 2px;
-
     text-align: left;
 }
 
@@ -375,18 +338,15 @@ nav a:hover {
     position: absolute;
     top: 50%;
     left: 50%;
-
     transform: translate(-50%, -50%);
 
     width: 85%;
-
     color: white;
     -webkit-text-fill-color: white;
 
     font-size: 38px;
     font-weight: 900;
     line-height: 1.4;
-
     text-align: center;
 
     text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.65);
@@ -400,21 +360,17 @@ nav a:hover {
 #products {
     width: 100%;
     padding: 20px;
-
     background: transparent;
 }
 
 #product-list {
     display: grid;
-
     grid-template-columns: repeat(3, minmax(0, 1fr));
-
     align-items: stretch;
     gap: 22px;
 
     width: 100%;
     max-width: 1400px;
-
     margin: 0 auto;
 }
 
@@ -425,19 +381,15 @@ nav a:hover {
 
 .product-card {
     position: relative;
-
     min-width: 0;
-
     padding: 18px;
 
     display: flex;
     flex-direction: column;
     align-items: center;
-
     text-align: center;
 
     background: rgba(255, 255, 255, 0.9);
-
     border: 1px solid #dce9df;
     border-radius: 12px;
 
@@ -450,13 +402,11 @@ nav a:hover {
 
 .product-card:hover {
     transform: translateY(-8px);
-
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
 
 .product-card img {
     display: block;
-
     width: 100%;
     height: 200px;
 
@@ -464,9 +414,7 @@ nav a:hover {
     object-position: center;
 
     margin: 0 auto 15px;
-
     cursor: pointer;
-
     transition: transform 0.4s ease;
 }
 
@@ -477,7 +425,6 @@ nav a:hover {
 .product-card h3 {
     width: 100%;
     min-height: 30px;
-
     margin: 5px auto 12px;
 
     color: darkgreen;
@@ -494,7 +441,6 @@ nav a:hover {
 
 .product-card button {
     display: inline-block;
-
     width: 100%;
     max-width: 180px;
 
@@ -506,14 +452,12 @@ nav a:hover {
 
     border-radius: 6px;
     cursor: pointer;
-
     transition: 0.3s ease;
 }
 
 .add-to-cart {
     background: white;
     color: darkgreen;
-
     border: 2px solid darkgreen;
 }
 
@@ -525,7 +469,6 @@ nav a:hover {
 .buy-now {
     background: darkgreen;
     color: white;
-
     border: 2px solid darkgreen;
 }
 
@@ -542,17 +485,14 @@ nav a:hover {
 #jaman-area {
     position: relative;
     isolation: isolate;
-
     width: 100%;
     padding: 20px;
-
     background: transparent;
 }
 
 .jaman-card {
     width: 100%;
     max-width: 500px;
-
     margin: 0 auto 30px;
 }
 
@@ -563,19 +503,15 @@ nav a:hover {
 
 #about {
     background: transparent;
-
     padding: 30px;
     margin: 20px;
-
     text-align: left;
 }
 
 #about h2 {
     color: darkgreen;
-
     padding: 15px;
     margin: 12px auto 25px;
-
     text-align: center;
     font-weight: bold;
 }
@@ -589,15 +525,12 @@ nav a:hover {
 
     padding: 12px;
     margin: 20px 0 10px;
-
     border: 2px solid black;
-
     overflow-wrap: anywhere;
 }
 
 #about p {
     display: block;
-
     width: fit-content;
     max-width: 100%;
 
@@ -609,7 +542,6 @@ nav a:hover {
 
     font-weight: bold;
     line-height: 1.7;
-
     overflow-wrap: anywhere;
 }
 
@@ -635,19 +567,16 @@ nav a:hover {
 
     width: 100%;
     max-width: 500px;
-
     margin: 20px auto;
 }
 
 #contact-form input,
 #contact-form textarea {
     width: 100%;
-
     padding: 12px;
 
     border: 1px solid #ccc;
     border-radius: 6px;
-
     font-size: 16px;
 }
 
@@ -658,16 +587,13 @@ nav a:hover {
 
 #contact-form button {
     padding: 12px;
-
     background: darkgreen;
     color: white;
 
     border: none;
     border-radius: 6px;
-
     font-weight: bold;
     cursor: pointer;
-
     transition: 0.3s ease;
 }
 
@@ -683,15 +609,11 @@ nav a:hover {
 .product-details {
     position: fixed;
     inset: 0;
-
     z-index: 10001;
-
     display: block;
 
     padding: 20px;
-
     background: rgba(0, 0, 0, 0.75);
-
     overflow-y: auto;
 }
 
@@ -701,7 +623,6 @@ nav a:hover {
 
 .details-content {
     position: relative;
-
     width: 100%;
     max-width: 650px;
 
@@ -709,10 +630,8 @@ nav a:hover {
     padding: 25px;
 
     background: #f7fff5;
-
     border: 3px solid darkgreen;
     border-radius: 15px;
-
     text-align: center;
 }
 
@@ -729,7 +648,6 @@ nav a:hover {
 
     border: none;
     border-radius: 50%;
-
     font-size: 25px;
     cursor: pointer;
 }
@@ -740,7 +658,6 @@ nav a:hover {
     height: 250px;
 
     object-fit: contain;
-
     margin: 25px auto 15px;
 }
 
@@ -773,10 +690,8 @@ nav a:hover {
 
 .review-item {
     background: white;
-
     border: 1px solid #dce9df;
     border-left: 4px solid darkgreen;
-
     border-radius: 8px;
 
     padding: 12px;
@@ -800,7 +715,6 @@ nav a:hover {
 #review-name,
 #review-text {
     display: block;
-
     width: 100%;
 
     padding: 12px;
@@ -808,7 +722,6 @@ nav a:hover {
 
     border: 1px solid darkgreen;
     border-radius: 7px;
-
     font-size: 16px;
 }
 
@@ -825,9 +738,7 @@ nav a:hover {
 
     border: none;
     border-radius: 7px;
-
     cursor: pointer;
-
     transition: background 0.3s ease;
 }
 
@@ -850,7 +761,6 @@ nav a:hover {
     margin: 12px 0;
 
     background: #f2f8f2;
-
     border: 1px solid #dce9df;
     border-radius: 9px;
 }
@@ -858,7 +768,6 @@ nav a:hover {
 .checkout-item h3 {
     color: darkgreen;
     margin-bottom: 10px;
-
     overflow-wrap: anywhere;
 }
 
@@ -868,7 +777,6 @@ nav a:hover {
 
 .checkout-item button {
     min-width: 35px;
-
     padding: 7px 12px;
     margin: 8px 5px;
 
@@ -877,7 +785,6 @@ nav a:hover {
 
     border: none;
     border-radius: 5px;
-
     cursor: pointer;
 }
 
@@ -900,7 +807,6 @@ nav a:hover {
     display: flex;
     flex-direction: column;
     gap: 12px;
-
     margin-top: 20px;
 }
 
@@ -911,12 +817,10 @@ nav a:hover {
 .customer-form input,
 .customer-form textarea {
     width: 100%;
-
     padding: 12px;
 
     border: 1px solid #ccc;
     border-radius: 6px;
-
     font-size: 15px;
 }
 
@@ -927,16 +831,13 @@ nav a:hover {
 
 #place-order {
     padding: 12px;
-
     background: darkgreen;
     color: white;
 
     border: none;
     border-radius: 7px;
-
     font-weight: bold;
     cursor: pointer;
-
     transition: background 0.3s ease;
 }
 
@@ -951,12 +852,10 @@ nav a:hover {
 
 #footer {
     width: 100%;
-
     background: darkgreen;
     color: white;
 
     text-align: center;
-
     padding: 35px 20px 15px;
 }
 
@@ -972,7 +871,6 @@ nav a:hover {
 
 .footer-bottom {
     border-top: 1px solid rgba(255, 255, 255, 0.4);
-
     margin-top: 25px;
     padding-top: 10px;
 }
@@ -994,7 +892,6 @@ nav a:hover {
     padding: 30px;
 
     background: white;
-
     border: 1px solid #dce9df;
     border-radius: 18px;
 
@@ -1012,7 +909,6 @@ nav a:hover {
     margin: -30px -30px 15px;
 
     border-radius: 17px 17px 0 0;
-
     font-size: 30px;
 }
 
@@ -1043,10 +939,8 @@ nav a:hover {
     margin: 10px 6px;
 
     cursor: pointer;
-
     font-size: 15px;
     font-weight: bold;
-
     transition: 0.3s ease;
 }
 
@@ -1066,9 +960,7 @@ nav a:hover {
 
     border: 1px solid #cbdccf;
     border-radius: 8px;
-
     font-size: 15px;
-
     background: #fbfefb;
 }
 
@@ -1085,7 +977,6 @@ nav a:hover {
 #orders-section,
 #product-list-admin {
     background: #f5faf5;
-
     border: 1px solid #dce9df;
     border-radius: 12px;
 
@@ -1095,10 +986,8 @@ nav a:hover {
 
 .admin-product-item {
     background: white;
-
     border: 1px solid #dce9df;
     border-left: 5px solid #176b43;
-
     border-radius: 10px;
 
     padding: 18px;
@@ -1168,8 +1057,6 @@ nav a:hover {
         scroll-padding-top: 140px;
     }
 
-    /* NAVBAR */
-
     #top-area {
         padding-top: 125px;
     }
@@ -1190,7 +1077,6 @@ nav a:hover {
 
         gap: 10px;
         padding: 10px;
-
         background-color: darkgreen;
     }
 
@@ -1211,7 +1097,6 @@ nav a:hover {
 
         margin: 0;
         padding: 0;
-
         list-style: none;
     }
 
@@ -1219,26 +1104,18 @@ nav a:hover {
         font-size: 14px;
     }
 
-    /* CART BUTTON - MOBILE FIX */
-
     #top-area nav #cart-toggle {
         position: fixed !important;
-
         top: 78px !important;
         right: 12px !important;
         bottom: auto !important;
         left: auto !important;
 
         z-index: 10001;
-
         padding: 6px 12px;
         font-size: 20px;
-
         transform: none;
     }
-
-
-    /* DELIVERY BAR */
 
     .delivery-bar {
         padding: 8px 0;
@@ -1248,13 +1125,9 @@ nav a:hover {
         font-size: 13px;
     }
 
-
-    /* LOGO */
-
     #top-info {
         flex-direction: column;
         align-items: center;
-
         padding: 15px 10px;
     }
 
@@ -1263,27 +1136,18 @@ nav a:hover {
         height: 140px;
     }
 
-
-    /* CART DROPDOWN */
-
     #shopping-cart {
         position: fixed;
-
         top: 125px;
         right: 10px;
 
         width: 320px;
         max-width: calc(100vw - 20px);
-
         max-height: 70vh;
     }
 
-
-    /* HERO */
-
     .hero-section {
         min-height: 450px;
-
         margin: 10px;
         padding: 15px;
 
@@ -1301,22 +1165,16 @@ nav a:hover {
         right: 12px;
 
         text-align: center;
-
         font-size: 14px;
         letter-spacing: 1px;
     }
 
     .hero-content h1 {
         top: 45%;
-
         width: 90%;
-
         font-size: 26px;
         line-height: 1.4;
     }
-
-
-    /* TWO PRODUCTS PER ROW */
 
     #products {
         padding: 10px;
@@ -1324,19 +1182,121 @@ nav a:hover {
 
     #product-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-
         gap: 12px;
         padding: 0;
     }
 
     .product-card {
         min-width: 0;
-
         padding: 10px 5px;
-
         border-radius: 10px;
     }
 
     .product-card img {
         width: 100%;
         height: 150px;
+    }
+
+    .product-card h3 {
+        font-size: 16px;
+    }
+
+    .product-card button {
+        max-width: 100%;
+        padding: 10px 5px;
+        font-size: 13px;
+    }
+
+    #about {
+        padding: 15px;
+        margin: 10px;
+    }
+
+    #contact {
+        padding: 25px 12px;
+    }
+
+    .details-content {
+        padding: 18px 12px;
+        margin: 15px auto;
+    }
+
+    #details-image {
+        height: 190px;
+    }
+
+    .admin-dashboard {
+        width: 96%;
+        padding: 15px;
+    }
+
+    .admin-dashboard h1 {
+        margin: -15px -15px 15px;
+        padding: 20px 10px;
+        font-size: 23px;
+    }
+
+    #add-product-form,
+    #edit-product-form,
+    #orders-section,
+    #product-list-admin {
+        padding: 12px;
+    }
+
+    .admin-product-item {
+        padding: 12px;
+    }
+
+    #footer {
+        padding: 25px 12px 12px;
+    }
+
+    .business-social {
+        margin-top: 30px;
+        padding: 0 10px;
+    }
+}
+
+
+/* =========================================
+   22. STANDARD FRUIT PRODUCTS FACEBOOK
+========================================= */
+
+.business-social {
+    margin-top: 45px;
+    text-align: center;
+    padding: 15px;
+}
+
+.business-social h3 {
+    color: darkgreen;
+    margin-bottom: 10px;
+    font-size: 21px;
+}
+
+.business-social p {
+    color: #444;
+    margin-bottom: 15px;
+    line-height: 1.6;
+}
+
+.facebook-btn {
+    display: inline-block;
+
+    background: #1877f2;
+    color: white;
+
+    padding: 12px 24px;
+    border-radius: 8px;
+
+    text-decoration: none;
+    font-weight: bold;
+
+    transition: 0.3s ease;
+}
+
+.facebook-btn:hover {
+    background: #125fc0;
+    color: white;
+    transform: translateY(-2px);
+}
