@@ -5,23 +5,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="description"
-        content="Standard Fruit Products, established in 1967 in Peshawar, offers traditional herbal distillates, vinegars and sharbats."
-    >
+    <meta name="description" content="Standard Fruit Products, established in 1967 in Peshawar, offers traditional herbal distillates, vinegars and sharbats.">
 
     <meta name="theme-color" content="#006400">
 
     <title>Standard Fruit Products | Quality Since 1967</title>
 
-    <!-- WEBSITE CSS -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- FIREBASE SDK -->
+    <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-    <!-- FIREBASE CONFIGURATION -->
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyB-3BwzXO928M92ptKwfdzpfMY5T3wqXUI",
@@ -32,7 +27,6 @@
             appId: "1:141486500587:web:a9e501c3d9ae147d68acae"
         };
 
-        // PREVENT DUPLICATE FIREBASE INITIALIZATION
         if (!firebase.apps.length) {
             firebase.initializeApp(firebaseConfig);
         }
@@ -40,43 +34,39 @@
         const db = firebase.firestore();
     </script>
 
-    <!-- MAIN JAVASCRIPT -->
     <script src="script.js" defer></script>
-
 </head>
 
 <body>
 
-    <!-- ========================================
-         TOP AREA
-    ========================================= -->
-
+    <!-- HEADER -->
     <header id="top-area">
 
-        <!-- NAVIGATION -->
         <nav aria-label="Main Navigation">
 
-            <h2>Standard Fruit Products</h2>
+            <h2 class="brand-name">Standard Fruit Products</h2>
 
-            <ul>
-                <li>
-                    <a href="#home">Home</a>
-                </li>
+            <!-- Mobile Menu Button -->
+            <button
+                type="button"
+                id="menu-toggle"
+                aria-label="Open navigation menu"
+                aria-controls="main-nav"
+                aria-expanded="false"
+            >
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
 
-                <li>
-                    <a href="#products">Products</a>
-                </li>
-
-                <li>
-                    <a href="#about">About</a>
-                </li>
-
-                <li>
-                    <a href="#contact">Contact</a>
-                </li>
+            <ul id="main-nav">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#products">Products</a></li>
+                <li><a href="#about">About Us</a></li>
+                <li><a href="#contact">Contact Us</a></li>
             </ul>
 
-            <!-- SHOPPING CART BUTTON -->
+            <!-- Shopping Cart -->
             <button
                 type="button"
                 id="cart-toggle"
@@ -88,12 +78,7 @@
                 <span id="cart-count" aria-live="polite">0</span>
             </button>
 
-            <!-- SHOPPING CART DROPDOWN -->
-            <section
-                id="shopping-cart"
-                aria-label="Shopping Cart"
-                hidden
-            >
+            <section id="shopping-cart" aria-label="Shopping Cart" hidden>
 
                 <h2>Your Cart</h2>
 
@@ -109,42 +94,31 @@
 
         </nav>
 
-        <!-- DELIVERY ANNOUNCEMENT -->
         <div class="delivery-bar">
-
             <p>
                 🚚 Delivery Available All Over Pakistan And Delivery Charges Will Be Applicable
             </p>
-
         </div>
 
     </header>
 
 
-    <!-- ========================================
-         LOGO AREA
-    ========================================= -->
-
+    <!-- LOGO -->
     <div id="top-info">
 
         <div id="logo-area">
-
             <img
                 src="images/logo.jpg"
                 alt="Standard Fruit Products Logo"
             >
-
         </div>
 
     </div>
 
 
-    <!-- ========================================
-         HOME / HERO SECTION
-    ========================================= -->
-
     <main>
 
+        <!-- HERO SECTION -->
         <section id="home" class="hero-section">
 
             <div class="hero-content">
@@ -157,30 +131,30 @@
                     Welcome To Standard Fruit Products (ORGANIC) Online Store
                 </h1>
 
+                <a href="#products" class="hero-button">
+                    Explore Our Products
+                </a>
+
             </div>
 
         </section>
 
 
-        <!-- ========================================
-             PRODUCTS SECTION
-        ========================================= -->
-
+        <!-- PRODUCTS SECTION -->
         <section id="products" aria-label="Our Products">
 
+            <h2 class="section-heading reveal">
+                Our Products
+            </h2>
+
             <div id="product-list">
-
-                <!-- PRODUCTS WILL LOAD FROM FIREBASE -->
-
+                <!-- Products load from Firebase -->
             </div>
 
         </section>
 
 
-        <!-- ========================================
-             PRODUCT DETAILS POPUP
-        ========================================= -->
-
+        <!-- PRODUCT DETAILS POPUP -->
         <div
             id="product-details"
             class="product-details"
@@ -216,19 +190,11 @@
 
                 <p id="details-urdu" lang="ur" dir="auto"></p>
 
-
-                <!-- CUSTOMER REVIEWS -->
-
                 <h3>Customer Reviews</h3>
 
                 <div id="customer-reviews">
-
-                    <!-- REVIEWS WILL LOAD FROM FIREBASE -->
-
+                    <!-- Reviews load from Firebase -->
                 </div>
-
-
-                <!-- WRITE A REVIEW -->
 
                 <h3>Write a Review</h3>
 
@@ -257,126 +223,117 @@
         </div>
 
 
-        <!-- ========================================
-             ABOUT AND CONTACT AREA
-        ========================================= -->
-
+        <!-- ABOUT AND CONTACT AREA -->
         <div id="jaman-area">
 
-
             <!-- ABOUT SECTION -->
-
             <section id="about">
 
-                <h2>About Us</h2>
+                <h2 class="section-heading reveal">
+                    About Us
+                </h2>
 
-                <h3>Our Story</h3>
+                <h3 class="reveal">Our Story</h3>
 
-                <p>
+                <p class="reveal">
                     Standard Fruit Products is a Peshawar-based company
                     established in 1967. We specialize in producing
                     quality traditional and natural products.
                 </p>
 
+                <h3 class="reveal">Our Products</h3>
 
-                <h3>Our Products</h3>
-
-                <p>
+                <p class="reveal">
                     We offer Arqiat (Herbal Distillates), Vinegars
                     and Sharbats.
                 </p>
 
+                <h3 class="reveal">Our Quality</h3>
 
-                <h3>Our Quality</h3>
-
-                <p>
+                <p class="reveal">
                     We are committed to providing quality products
                     while maintaining food safety standards.
                 </p>
 
+                <h3 class="reveal">Our Location</h3>
 
-                <h3>Our Location</h3>
-
-                <p>
+                <p class="reveal">
                     Raheel Chamber, Clock Tower, Peshawar, Pakistan.
                 </p>
 
+                <h3 class="reveal">Contact Information</h3>
 
-                <h3>Contact Information</h3>
-
-                <p>
+                <p class="reveal">
                     Phone: 03005980901
                 </p>
 
-                <p>
+                <p class="reveal">
                     Email: info@standardfruitproducts.com
                 </p>
 
-
-                <h3>Quality and Tradition Since 1967</h3>
+                <h3 class="reveal">
+                    Quality and Tradition Since 1967
+                </h3>
 
             </section>
-<!-- Contact Section Start -->
 
-<section class="contact" id="contact">
 
-    <h2>Contact <span>Me</span></h2>
+            <!-- CONTACT SECTION -->
+            <section class="contact" id="contact">
 
-    <p>
-     Feel free to contact us
-        directly through WhatsApp.
-    </p>
+                <h2 class="section-heading reveal">
+                    Contact <span>Us</span>
+                </h2>
 
-    <a
-        href="https://wa.me/923005980901"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn whatsapp-btn"
-    >
-        Contact Me on WhatsApp
-    </a>
+                <p class="reveal">
+                    Feel free to contact us directly through WhatsApp.
+                </p>
 
-    <p class="phone-number">
-        WhatsApp: 03005980901
-    </p>
+                <a
+                    href="https://wa.me/923005980901"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn whatsapp-btn"
+                >
+                    Contact Us on WhatsApp
+                </a>
 
-    <div class="business-social">
+                <p class="phone-number reveal">
+                    WhatsApp: 03005980901
+                </p>
 
-        <h3>Our Business</h3>
+                <div class="business-social reveal">
 
-        <p>Visit Standard Fruit Products on Facebook.</p>
+                    <h3>Our Business</h3>
 
-        <a
-            href="https://www.facebook.com/share/1eQgNGFiBb/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn facebook-btn"
-        >
-            Visit Our Facebook Page
-        </a>
+                    <p>
+                        Visit Standard Fruit Products on Facebook.
+                    </p>
 
-    </div>
+                    <a
+                        href="https://www.facebook.com/share/1eQgNGFiBb/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn facebook-btn"
+                    >
+                        Visit Our Facebook Page
+                    </a>
 
-</section>
+                </div>
 
-<!-- Contact Section End -->
+            </section>
 
         </div>
 
     </main>
 
 
-    <!-- ========================================
-         WEBSITE FOOTER
-    ========================================= -->
-
+    <!-- FOOTER -->
     <footer id="footer">
 
         <h2>Standard Fruit Products</h2>
 
-        <p>
-            Quality and Tradition Since 1967
-        </p>
+        <p>Quality and Tradition Since 1967</p>
 
         <div class="footer-bottom">
 
@@ -389,5 +346,4 @@
     </footer>
 
 </body>
-
 </html>

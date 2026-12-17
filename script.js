@@ -356,7 +356,90 @@ function removeFromCart(index) {
 
 }
 
+// ========================================
+ // FLYING PRODUCT IMAGE TO SHOPPING CART
+ // ========================================
 
+function flyProductToCart(productImage) {
+
+    const cartButton = document.getElementById("cart-toggle");
+
+    if (!productImage || !cartButton) return;
+
+    // Accessibility: reduced motion setting
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        cartButton.classList.remove("cart-bounce");
+        void cartButton.offsetWidth;
+        cartButton.classList.add("cart-bounce");
+        return;
+    }
+
+    const imageRect = productImage.getBoundingClientRect();
+    const cartRect = cartButton.getBoundingClientRect();
+
+    // Create temporary image copy
+    const flyingImage = productImage.cloneNode(true);
+
+    flyingImage.removeAttribute("id");
+
+    flyingImage.style.position = "fixed";
+    flyingImage.style.left = imageRect.left + "px";
+    flyingImage.style.top = imageRect.top + "px";
+    flyingImage.style.width = imageRect.width + "px";
+    flyingImage.style.height = imageRect.height + "px";
+    flyingImage.style.objectFit = "cover";
+    flyingImage.style.borderRadius = "12px";
+    flyingImage.style.zIndex = "99999";
+    flyingImage.style.pointerEvents = "none";
+    flyingImage.style.margin = "0";
+    flyingImage.style.boxShadow = "0 8px 25px rgba(0,0,0,0.35)";
+
+    document.body.appendChild(flyingImage);
+
+    // Calculate cart position
+    const moveX =
+        (cartRect.left + cartRect.width / 2) -
+        (imageRect.left + imageRect.width / 2);
+
+    const moveY =
+        (cartRect.top + cartRect.height / 2) -
+        (imageRect.top + imageRect.height / 2);
+
+    // Animate image towards cart
+    const animation = flyingImage.animate(
+        [
+            {
+                transform: "translate(0, 0) scale(1) rotate(0deg)",
+                opacity: 1
+            },
+            {
+                transform: `translate(${moveX}px, ${moveY}px) scale(0.15) rotate(15deg)`,
+                opacity: 0.2
+            }
+        ],
+        {
+            duration: 850,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "forwards"
+        }
+    );
+
+    animation.onfinish = function() {
+        flyingImage.remove();
+
+        // Cart bounce effect
+        cartButton.classList.remove("cart-bounce");
+
+        void cartButton.offsetWidth;
+
+        cartButton.classList.add("cart-bounce");
+    };
+
+    animation.oncancel = function() {
+        flyingImage.remove();
+    };
+
+}
 // ========================================
 // 9. ALL PRODUCT BUTTONS
 // ADD TO CART + BUY NOW
@@ -378,6 +461,13 @@ document.addEventListener("click", function(event) {
     // ADD TO CART
 
     if (button.classList.contains("add-to-cart")) {
+        const productCard =
+        button.closest(".product-card");
+
+        const productImage = productCard
+        ? productCard.querySelector("img")
+        : null;
+        flyProductToCart(productImage)
 
         cart.push({
 
@@ -1080,3 +1170,96 @@ if (submitReviewButton) {
 console.log("Standard Fruit Products JavaScript Loaded Successfully.");
 
 loadAdminProducts();
+// ========================================
+// 22. PREMIUM RESPONSIVE MOBILE NAVIGATION
+// ========================================
+
+(() => {
+
+    const menuToggle = document.getElementById("menu-toggle");
+    const mainNav = document.getElementById("main-nav");
+
+    if (!menuToggle || !mainNav) {
+        console.warn("Mobile navigation elements not found.");
+        return;
+    }
+
+    const nav = menuToggle.closest("nav");
+
+    if (!nav) return;
+
+    // OPEN / CLOSE MENU
+
+    menuToggle.addEventListener("click", function(event) {
+
+        event.stopPropagation();
+
+        const isOpen = nav.classList.toggle("menu-open");
+
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+
+        menuToggle.setAttribute(
+            "aria-label",
+            isOpen ? "Close navigation menu" : "Open navigation menu"
+        );
+
+    });
+
+    // CLOSE MENU AFTER CLICKING A NAVIGATION LINK
+
+    mainNav.querySelectorAll("a").forEach(function(link) {
+
+        link.addEventListener("click", function() {
+
+            nav.classList.remove("menu-open");
+
+            menuToggle.setAttribute("aria-expanded", "false");
+
+            menuToggle.setAttribute(
+                "aria-label",
+                "Open navigation menu"
+            );
+
+        });
+
+    });
+
+    // CLOSE MENU WHEN CLICKING OUTSIDE
+
+    document.addEventListener("click", function(event) {
+
+        if (!nav.contains(event.target)) {
+
+            nav.classList.remove("menu-open");
+
+            menuToggle.setAttribute("aria-expanded", "false");
+
+            menuToggle.setAttribute(
+                "aria-label",
+                "Open navigation menu"
+            );
+
+        }
+
+    });
+
+    // CLOSE MENU WITH ESCAPE KEY
+
+    document.addEventListener("keydown", function(event) {
+
+        if (event.key === "Escape") {
+
+            nav.classList.remove("menu-open");
+
+            menuToggle.setAttribute("aria-expanded", "false");
+
+            menuToggle.setAttribute(
+                "aria-label",
+                "Open navigation menu"
+            );
+
+        }
+
+    });
+
+})();

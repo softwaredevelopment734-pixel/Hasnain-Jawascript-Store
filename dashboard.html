@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="description" content="Admin Dashboard - Standard Fruit Products">
-
     <title>Admin Dashboard - Standard Fruit Products</title>
 
     <link rel="stylesheet" href="style.css">
@@ -22,13 +21,11 @@
     <main class="admin-dashboard">
 
         <h1>Admin Dashboard</h1>
-
         <h3>Standard Fruit Products</h3>
 
         <hr>
 
         <!-- PRODUCT MANAGEMENT -->
-
         <section class="admin-section">
 
             <h2>Product Management</h2>
@@ -38,7 +35,6 @@
             </button>
 
             <!-- ADD PRODUCT FORM -->
-
             <div id="add-product-form" hidden>
 
                 <h2>Add New Product</h2>
@@ -58,10 +54,21 @@
                     step="0.01"
                 >
 
+                <label for="product-image-file">
+                    Select Product Image
+                </label>
+
                 <input
-                    type="text"
-                    id="product-image"
-                    placeholder="Product Image Path"
+                    type="file"
+                    id="product-image-file"
+                    accept="image/jpeg,image/png,image/webp"
+                >
+
+                <img
+                    id="product-image-preview"
+                    alt="Product image preview"
+                    hidden
+                    style="max-width:180px; max-height:180px; object-fit:contain;"
                 >
 
                 <textarea
@@ -79,7 +86,6 @@
             </div>
 
             <!-- PRODUCT LIST -->
-
             <button type="button" id="product-list-btn">
                 Product List
             </button>
@@ -91,7 +97,6 @@
                 <div id="admin-products"></div>
 
                 <!-- EDIT PRODUCT FORM -->
-
                 <div id="edit-product-form" hidden>
 
                     <h2>Edit Product</h2>
@@ -111,11 +116,24 @@
                         step="0.01"
                     >
 
+                    <label for="edit-product-image-file">
+                        Replace Product Image (Optional)
+                    </label>
+
                     <input
-                        type="text"
-                        id="edit-product-image"
-                        placeholder="Product Image Path"
+                        type="file"
+                        id="edit-product-image-file"
+                        accept="image/jpeg,image/png,image/webp"
                     >
+
+                    <img
+                        id="edit-product-image-preview"
+                        alt="Current product image"
+                        hidden
+                        style="max-width:180px; max-height:180px; object-fit:contain;"
+                    >
+
+                    <p id="current-image-message"></p>
 
                     <textarea
                         id="edit-product-description"
@@ -142,7 +160,6 @@
         <hr>
 
         <!-- ORDER MANAGEMENT -->
-
         <section class="admin-section">
 
             <h2>Order Management</h2>
@@ -166,7 +183,6 @@
         <hr>
 
         <!-- LOGOUT -->
-
         <button type="button" id="logout-btn">
             Logout
         </button>
@@ -174,6 +190,7 @@
         <p id="dashboard-message" role="status" aria-live="polite"></p>
 
     </main>
+
 
     <script>
 
@@ -199,33 +216,89 @@
 
         const OWNER_UID = "j9TyGGrQjxZT6ZnwMmOQnb7ztJi2";
 
+        // =====================================
+        // 2. CLOUDINARY CONFIGURATION
+        // =====================================
+
+        const CLOUDINARY_CLOUD_NAME = "gevi6d9w";
+        const CLOUDINARY_UPLOAD_PRESET = "standard_fruit_upload";
+
+        const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
+        const ALLOWED_IMAGE_TYPES = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        // =====================================
+        // 3. GLOBAL VARIABLES
+        // =====================================
+
         let editingProductId = null;
         let isAdminVerified = false;
+        let currentEditImageUrl = "";
+
+        let addImageFile = null;
+        let editImageFile = null;
 
         // =====================================
-        // 2. HTML ELEMENTS
+        // 4. HTML ELEMENTS
         // =====================================
 
-        const addProductBtn = document.getElementById("add-product-btn");
-        const addProductForm = document.getElementById("add-product-form");
-        const saveProductBtn = document.getElementById("save-product-btn");
+        const addProductBtn =
+            document.getElementById("add-product-btn");
 
-        const productListBtn = document.getElementById("product-list-btn");
-        const adminProducts = document.getElementById("admin-products");
+        const addProductForm =
+            document.getElementById("add-product-form");
 
-        const editProductForm = document.getElementById("edit-product-form");
-        const updateProductBtn = document.getElementById("update-product-btn");
-        const cancelEditBtn = document.getElementById("cancel-edit-btn");
+        const saveProductBtn =
+            document.getElementById("save-product-btn");
 
-        const manageOrdersBtn = document.getElementById("manage-orders-btn");
-        const ordersSection = document.getElementById("orders-section");
-        const adminOrders = document.getElementById("admin-orders");
+        const productListBtn =
+            document.getElementById("product-list-btn");
 
-        const logoutBtn = document.getElementById("logout-btn");
-        const dashboardMessage = document.getElementById("dashboard-message");
+        const adminProducts =
+            document.getElementById("admin-products");
+
+        const editProductForm =
+            document.getElementById("edit-product-form");
+
+        const updateProductBtn =
+            document.getElementById("update-product-btn");
+
+        const cancelEditBtn =
+            document.getElementById("cancel-edit-btn");
+
+        const manageOrdersBtn =
+            document.getElementById("manage-orders-btn");
+
+        const ordersSection =
+            document.getElementById("orders-section");
+
+        const adminOrders =
+            document.getElementById("admin-orders");
+
+        const logoutBtn =
+            document.getElementById("logout-btn");
+
+        const dashboardMessage =
+            document.getElementById("dashboard-message");
+
+        const addImageInput =
+            document.getElementById("product-image-file");
+
+        const addImagePreview =
+            document.getElementById("product-image-preview");
+
+        const editImageInput =
+            document.getElementById("edit-product-image-file");
+
+        const editImagePreview =
+            document.getElementById("edit-product-image-preview");
 
         // =====================================
-        // 3. HELPER FUNCTIONS
+        // 5. HELPER FUNCTIONS
         // =====================================
 
         function showMessage(element, message) {
@@ -245,9 +318,13 @@
             return element;
         }
 
-        function validateProduct(name, price, image, description) {
+        function createProductInputValue(id) {
+            return document.getElementById(id).value.trim();
+        }
 
-            if (!name || !price || !image || !description) {
+        function validateProduct(name, price, description) {
+
+            if (!name || !description) {
                 return "Please fill all fields!";
             }
 
@@ -266,12 +343,112 @@
             return "";
         }
 
-        function createProductInputValue(id) {
-            return document.getElementById(id).value.trim();
+        function validateImage(file) {
+
+            if (!file) {
+                return "Please select a product image.";
+            }
+
+            if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+                return "Only JPG, PNG and WEBP images are allowed.";
+            }
+
+            if (file.size > MAX_IMAGE_SIZE) {
+                return "Image size must be less than 5 MB.";
+            }
+
+            return "";
         }
 
         // =====================================
-        // 4. ADMIN AUTHENTICATION
+        // 6. IMAGE PREVIEW
+        // =====================================
+
+        function showImagePreview(file, previewElement) {
+
+            if (!file) {
+                return;
+            }
+
+            const imageUrl = URL.createObjectURL(file);
+
+            previewElement.src = imageUrl;
+            previewElement.hidden = false;
+        }
+
+        addImageInput.addEventListener("change", function() {
+
+            addImageFile = this.files[0] || null;
+
+            if (addImageFile) {
+                showImagePreview(addImageFile, addImagePreview);
+            } else {
+                addImagePreview.hidden = true;
+            }
+
+        });
+
+        editImageInput.addEventListener("change", function() {
+
+            editImageFile = this.files[0] || null;
+
+            if (editImageFile) {
+                showImagePreview(editImageFile, editImagePreview);
+            } else {
+                editImagePreview.src = currentEditImageUrl;
+                editImagePreview.hidden = !currentEditImageUrl;
+            }
+
+        });
+
+        // =====================================
+        // 7. UPLOAD IMAGE TO CLOUDINARY
+        // =====================================
+
+        async function uploadImageToCloudinary(file) {
+
+            const validationError = validateImage(file);
+
+            if (validationError) {
+                throw new Error(validationError);
+            }
+
+            const uploadUrl =
+                `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
+
+            const formData = new FormData();
+
+            formData.append("file", file);
+
+            formData.append(
+                "upload_preset",
+                CLOUDINARY_UPLOAD_PRESET
+            );
+
+            const response = await fetch(uploadUrl, {
+                method: "POST",
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                console.error("Cloudinary Error:", result);
+
+                throw new Error(
+                    result.error?.message || "Image upload failed."
+                );
+            }
+
+            if (!result.secure_url) {
+                throw new Error("Cloudinary did not return an image URL.");
+            }
+
+            return result.secure_url;
+        }
+
+        // =====================================
+        // 8. ADMIN AUTHENTICATION
         // =====================================
 
         auth.onAuthStateChanged(async function(user) {
@@ -303,7 +480,7 @@
         });
 
         // =====================================
-        // 5. ADD PRODUCT FORM
+        // 9. ADD PRODUCT FORM
         // =====================================
 
         addProductBtn.addEventListener("click", function() {
@@ -313,7 +490,7 @@
         });
 
         // =====================================
-        // 6. SAVE PRODUCT
+        // 10. SAVE PRODUCT
         // =====================================
 
         saveProductBtn.addEventListener("click", async function() {
@@ -323,46 +500,71 @@
                 return;
             }
 
-            const name = createProductInputValue("product-name");
-            const price = Number(createProductInputValue("product-price"));
-            const image = createProductInputValue("product-image");
-            const description = createProductInputValue("product-description");
+            const name =
+                createProductInputValue("product-name");
 
-            const message = document.getElementById("product-message");
+            const price =
+                Number(createProductInputValue("product-price"));
 
-            const validationError = validateProduct(
-                name,
-                price,
-                image,
-                description
-            );
+            const description =
+                createProductInputValue("product-description");
+
+            const message =
+                document.getElementById("product-message");
+
+            const validationError =
+                validateProduct(name, price, description);
 
             if (validationError) {
                 showMessage(message, validationError);
                 return;
             }
 
+            const imageError = validateImage(addImageFile);
+
+            if (imageError) {
+                showMessage(message, imageError);
+                return;
+            }
+
             saveProductBtn.disabled = true;
-            saveProductBtn.textContent = "Saving...";
+            saveProductBtn.textContent = "Uploading Image...";
 
             try {
 
+                // Upload image to Cloudinary
+                const imageUrl =
+                    await uploadImageToCloudinary(addImageFile);
+
+                saveProductBtn.textContent = "Saving Product...";
+
+                // Save product information to Firebase
                 await db.collection("products").add({
 
                     name: name,
                     price: price,
-                    image: image,
+                    image: imageUrl,
                     description: description,
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+
+                    createdAt:
+                        firebase.firestore.FieldValue.serverTimestamp()
 
                 });
 
-                showMessage(message, "Product Saved Successfully!");
+                showMessage(
+                    message,
+                    "Product and Image Saved Successfully!"
+                );
 
                 document.getElementById("product-name").value = "";
                 document.getElementById("product-price").value = "";
-                document.getElementById("product-image").value = "";
                 document.getElementById("product-description").value = "";
+
+                addImageInput.value = "";
+                addImageFile = null;
+
+                addImagePreview.removeAttribute("src");
+                addImagePreview.hidden = true;
 
                 await loadProducts();
 
@@ -382,7 +584,7 @@
         });
 
         // =====================================
-        // 7. LOAD PRODUCTS
+        // 11. LOAD PRODUCTS
         // =====================================
 
         async function loadProducts() {
@@ -395,7 +597,8 @@
 
             try {
 
-                const snapshot = await db.collection("products").get();
+                const snapshot =
+                    await db.collection("products").get();
 
                 adminProducts.replaceChildren();
 
@@ -431,10 +634,15 @@
                         product.description || "No description"
                     );
 
-                    const image = createElement(
-                        "p",
-                        "Image: " + (product.image || "No image")
-                    );
+                    const image = document.createElement("img");
+
+                    image.src = product.image || "";
+                    image.alt = product.name || "Product";
+                    image.loading = "lazy";
+
+                    image.style.maxWidth = "100px";
+                    image.style.maxHeight = "100px";
+                    image.style.objectFit = "contain";
 
                     const deleteBtn = createElement(
                         "button",
@@ -481,7 +689,7 @@
         productListBtn.addEventListener("click", loadProducts);
 
         // =====================================
-        // 8. DELETE AND EDIT PRODUCT
+        // 12. DELETE AND EDIT PRODUCT
         // =====================================
 
         adminProducts.addEventListener("click", async function(event) {
@@ -491,9 +699,13 @@
                 return;
             }
 
-            const deleteBtn = event.target.closest(".delete-product-btn");
-            const editBtn = event.target.closest(".edit-product-btn");
+            const deleteBtn =
+                event.target.closest(".delete-product-btn");
 
+            const editBtn =
+                event.target.closest(".edit-product-btn");
+
+            // DELETE PRODUCT
             if (deleteBtn) {
 
                 const productId = deleteBtn.dataset.id;
@@ -531,6 +743,7 @@
                 return;
             }
 
+            // EDIT PRODUCT
             if (editBtn) {
 
                 const productId = editBtn.dataset.id;
@@ -556,11 +769,28 @@
                     document.getElementById("edit-product-price").value =
                         data.price ?? "";
 
-                    document.getElementById("edit-product-image").value =
-                        data.image || "";
-
                     document.getElementById("edit-product-description").value =
                         data.description || "";
+
+                    currentEditImageUrl = data.image || "";
+                    editImageFile = null;
+
+                    editImageInput.value = "";
+
+                    editImagePreview.src = currentEditImageUrl;
+                    editImagePreview.hidden = !currentEditImageUrl;
+
+                    showMessage(
+                        document.getElementById("current-image-message"),
+                        currentEditImageUrl
+                            ? "Current product image. Select another image to replace it."
+                            : "No existing image."
+                    );
+
+                    showMessage(
+                        document.getElementById("edit-product-message"),
+                        ""
+                    );
 
                     editProductForm.hidden = false;
 
@@ -582,7 +812,7 @@
         });
 
         // =====================================
-        // 9. UPDATE PRODUCT
+        // 13. UPDATE PRODUCT
         // =====================================
 
         updateProductBtn.addEventListener("click", async function() {
@@ -592,19 +822,20 @@
                 return;
             }
 
-            const name = createProductInputValue("edit-product-name");
-            const price = Number(createProductInputValue("edit-product-price"));
-            const image = createProductInputValue("edit-product-image");
-            const description = createProductInputValue("edit-product-description");
+            const name =
+                createProductInputValue("edit-product-name");
 
-            const message = document.getElementById("edit-product-message");
+            const price =
+                Number(createProductInputValue("edit-product-price"));
 
-            const validationError = validateProduct(
-                name,
-                price,
-                image,
-                description
-            );
+            const description =
+                createProductInputValue("edit-product-description");
+
+            const message =
+                document.getElementById("edit-product-message");
+
+            const validationError =
+                validateProduct(name, price, description);
 
             if (validationError) {
                 showMessage(message, validationError);
@@ -616,10 +847,40 @@
                 return;
             }
 
+            if (!currentEditImageUrl && !editImageFile) {
+                showMessage(message, "Please select a product image.");
+                return;
+            }
+
+            if (editImageFile) {
+
+                const imageError = validateImage(editImageFile);
+
+                if (imageError) {
+                    showMessage(message, imageError);
+                    return;
+                }
+
+            }
+
             updateProductBtn.disabled = true;
             updateProductBtn.textContent = "Updating...";
 
             try {
+
+                let imageUrl = currentEditImageUrl;
+
+                // Upload replacement image only if selected
+                if (editImageFile) {
+
+                    updateProductBtn.textContent = "Uploading Image...";
+
+                    imageUrl =
+                        await uploadImageToCloudinary(editImageFile);
+
+                }
+
+                updateProductBtn.textContent = "Saving Changes...";
 
                 await db.collection("products")
                     .doc(editingProductId)
@@ -627,16 +888,25 @@
 
                         name: name,
                         price: price,
-                        image: image,
+                        image: imageUrl,
                         description: description
 
                     });
 
-                showMessage(message, "Product Updated Successfully!");
+                showMessage(
+                    message,
+                    "Product Updated Successfully!"
+                );
 
                 editingProductId = null;
+                currentEditImageUrl = "";
+                editImageFile = null;
 
                 editProductForm.hidden = true;
+
+                editImageInput.value = "";
+                editImagePreview.removeAttribute("src");
+                editImagePreview.hidden = true;
 
                 await loadProducts();
 
@@ -656,19 +926,25 @@
         });
 
         // =====================================
-        // 10. CANCEL EDIT
+        // 14. CANCEL EDIT
         // =====================================
 
         cancelEditBtn.addEventListener("click", function() {
 
             editingProductId = null;
+            currentEditImageUrl = "";
+            editImageFile = null;
 
             editProductForm.hidden = true;
 
             document.getElementById("edit-product-name").value = "";
             document.getElementById("edit-product-price").value = "";
-            document.getElementById("edit-product-image").value = "";
             document.getElementById("edit-product-description").value = "";
+
+            editImageInput.value = "";
+
+            editImagePreview.removeAttribute("src");
+            editImagePreview.hidden = true;
 
             showMessage(
                 document.getElementById("edit-product-message"),
@@ -678,7 +954,7 @@
         });
 
         // =====================================
-        // 11. MANAGE CUSTOMER ORDERS
+        // 15. MANAGE CUSTOMER ORDERS
         // =====================================
 
         manageOrdersBtn.addEventListener("click", async function() {
@@ -749,7 +1025,8 @@
                         "Status: " + (order.status || "Pending")
                     );
 
-                    const statusSelect = document.createElement("select");
+                    const statusSelect =
+                        document.createElement("select");
 
                     const statuses = [
                         "Pending",
@@ -760,7 +1037,8 @@
 
                     statuses.forEach(function(statusValue) {
 
-                        const option = document.createElement("option");
+                        const option =
+                            document.createElement("option");
 
                         option.value = statusValue;
                         option.textContent = statusValue;
@@ -847,7 +1125,7 @@
         });
 
         // =====================================
-        // 12. ADMIN LOGOUT
+        // 16. ADMIN LOGOUT
         // =====================================
 
         logoutBtn.addEventListener("click", async function() {
